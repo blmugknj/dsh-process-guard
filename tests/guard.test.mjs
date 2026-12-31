@@ -1,0 +1,41 @@
+import assert from "node:assert/strict";
+import { evaluateGuard, isPlanText, isProgressText, extractAssistantText, DENIALS, PROTOCOL } from "../lib/guard.js";
+
+const ev = (type, data = {}) => ({ type, data });
+const assistant = (text) => ev("assistant/message", { message: { role: "assistant", content: [{ type: "text", text }] } });
+const toolResult = (isError = false) => ev("tool/result", { message: { role: "tool", isError }, error: isError ? { code: "X" } : undefined });
+const plan = "施工单：做什么=清理配置；预计=5分钟；后台=否";
+const progress = "步骤 1/3：刚读完配置 → 下一步修改";
+
+assert.equal(isPlanText(plan), true);
+assert.equal(isPlanText("准备开始"), false);
+assert.equal(isProgressText(progress), true);
+assert.equal(isProgressText("进展：已定位到问题"), true);
+assert.equal(isProgressText("好的"), false);
+assert.equal(extractAssistantText(assistant(plan)), plan);
+
+assert.equal(evaluateGuard([ev("turn/start", { turn: 1 })]), DENIALS.PLAN_REQUIRED);
+assert.equal(evaluateGuard([ev("turn/start", { turn: 1 }), assistant("直接开干")]), DENIALS.PLAN_REQUIRED);
+assert.equal(evaluateGuard([ev("turn/start", { turn: 1 }), assistant(plan)]), undefined);
+assert.equal(evaluateGuard([ev("turn/start", { turn: 1 }), assistant(plan), toolResult(), assistant("只有工具调用")]), DENIALS.PROGRESS_REQUIRED);
+assert.equal(evaluateGuard([ev("turn/start", { turn: 1 }), assistant(plan), toolResult(), assistant(progress)]), undefined);
+assert.equal(evaluateGuard([ev("turn/start", { turn: 1 }), assistant(plan), toolResult(true), toolResult(true), toolResult(true), assistant(progress)]), DENIALS.STOP_AFTER_FAILURES);
+const guardDenial = (msg) => ev("tool/result", { message: { role: "tool", isError: true, content: [{ type: "text", text: msg }] } });
+assert.equal(evaluateGuard([ev("turn/start", { turn: 1 }), assistant("直接干"), guardDenial("Error: PROCESS_GUARD_PLAN_REQUIRED: x"), assistant(plan), guardDenial("Error: PROCESS_GUARD_PROGRESS_REQUIRED: x"), assistant(progress)]), undefined);
+assert.equal(evaluateGuard([ev("turn/start", { turn: 1 }), assistant(plan), toolResult(true), toolResult(true), toolResult(false), assistant(progress)]), undefined);
+assert.equal(evaluateGuard([ev("turn/start", { turn: 1 }), assistant(plan), ev("turn/start", { turn: 2 }), assistant("继续")]), DENIALS.PLAN_REQUIRED);
+assert.equal(evaluateGuard([ev("turn/start", { turn: 1 }), assistant("no plan")], { enabled: false }), undefined);
+assert.match(PROTOCOL, /本回合连续 3 个真实工具错误/);
+assert.match(PROTOCOL, /PROCESS_GUARD 自身拒绝不计/);
+assert.match(DENIALS.STOP_AFTER_FAILURES, /本回合已连续 3 次真实工具错误/);
+assert.match(DENIALS.STOP_AFTER_FAILURES, /PROCESS_GUARD 自身拒绝不计/);
+assert.doesNotMatch(DENIALS.STOP_AFTER_FAILURES, /同一阶段/);
+assert.equal(evaluateGuard([ev("turn/start", { turn: 1 }), assistant(plan)]), undefined, "plan-only first call allowed");
+const multiPlan = "施工单：做什么=清理配置；\n预计=5分钟；\n后台=否";
+assert.equal(isPlanText(multiPlan), true);
+assert.equal(isPlanText("施工单：做什么=清理配置；\n只写了这一行"), false);
+assert.equal(evaluateGuard([ev("turn/start", { turn: 1 }), assistant(multiPlan)]), undefined);
+assert.equal(evaluateGuard([ev("turn/start", { turn: 1 }), assistant(plan), toolResult(), assistant("继续")]), DENIALS.PROGRESS_REQUIRED);
+assert.equal(evaluateGuard([ev("turn/start", { turn: 1 }), assistant(plan), toolResult(), assistant(plan)]), undefined);
+assert.equal(evaluateGuard([ev("turn/start", { turn: 1 }), assistant(plan), toolResult(), assistant(plan + "\n" + progress)]), undefined);
+console.log("process-guard unit tests: PASS (27 assertions)");

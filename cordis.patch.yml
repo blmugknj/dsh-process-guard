@@ -1,0 +1,10 @@
+# dsh-process-guard: Host-only bundle, no tools/client of its own.
+# Injects the short worksite protocol via systemPrompt.section and enforces
+# it at the monotonic tools.guard() layer.
+- insert:
+    - id: dsh-process-guard
+      name: dsh-process-guard
+      config:
+        enabled: true
+        failOpenOnInternalError: true
+        maxConsecutiveFailures: 3
