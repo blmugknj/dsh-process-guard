@@ -3,7 +3,7 @@
 # it at the monotonic tools.guard() layer.
 - insert:
     - id: dsh-process-guard
-      name: dsh-process-guard
+      name: @bmgn/dsh-process-guard
       config:
         enabled: true
         failOpenOnInternalError: true
