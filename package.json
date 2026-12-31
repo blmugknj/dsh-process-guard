@@ -1,7 +1,6 @@
 {
-  "name": "dsh-process-guard",
+  "name": "@bmgn/dsh-process-guard",
   "version": "0.1.7",
-  "private": true,
   "type": "module",
   "description": "A Host-only Cordis guard: requires a visible work order and per-step progress before model tool calls, and stops after 3 consecutive tool errors.",
   "license": "MIT",
@@ -16,7 +15,8 @@
     "index.js",
     "lib/guard.js",
     "cordis.patch.yml",
-    "README.md"
+    "README.md",
+    "tests/"
   ],
   "scripts": {
     "test": "node tests/guard.test.mjs && node tests/apply-harness.mjs && node tests/p011-regression.test.mjs && node tests/p012-compact.test.mjs && node tests/p013-skip-presets.test.mjs && node tests/p014-preset-events.test.mjs && node tests/p015-natural-style.test.mjs"
