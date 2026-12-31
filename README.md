@@ -1,4 +1,4 @@
-# dsh-process-guard
+# @bmgn/dsh-process-guard
 
 Host-only Cordis plugin: injects a short natural-language progress protocol (non-Deep PTC presets) and enforces visible progress at the monotonic `ctx.tools.guard()` layer.
 
@@ -12,6 +12,6 @@ Host-only Cordis plugin: injects a short natural-language progress protocol (non
 
 ## Install
 
-将本目录作为 DSH desktop profile 的本地依赖（`link:` 或 `file:`），把 `dsh-process-guard` 加入 `dsh.profile.bundles`，重新安装 profile 依赖并重启 DSH。
+将本目录作为 DSH desktop profile 的本地依赖（`link:` 或 `file:`），把 `@bmgn/dsh-process-guard` 加入 `dsh.profile.bundles`，重新安装 profile 依赖并重启 DSH。
 
 Test: `node tests/guard.test.mjs && node tests/apply-harness.mjs && node tests/p011-regression.test.mjs && node tests/p012-compact.test.mjs && node tests/p013-skip-presets.test.mjs && node tests/p014-preset-events.test.mjs && node tests/p015-natural-style.test.mjs`; benchmark: `node tests/bench.mjs`.
